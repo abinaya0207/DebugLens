@@ -1,0 +1,200 @@
+// Manual live test. One Gemini request using only the bundled Python example.
+import { chromium } from "playwright-core";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+
+const url = new URL(process.env.APP_URL || "http://127.0.0.1:5173");
+assert.equal(url.hostname, "127.0.0.1");
+assert.equal(
+  process.env.DEBUGLENS_LIVE_GEMINI,
+  "1",
+  "Explicit live opt-in required",
+);
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const page = await browser.newPage();
+page.setDefaultTimeout(25000);
+let step = "local preflight";
+let token;
+const errors = [];
+page.on("pageerror", () => errors.push(true));
+const local = (path) => new URL(path, url).href;
+const request = (path) =>
+  page.waitForResponse(
+    (r) => r.url() === local(path) && r.request().method() === "POST",
+    { timeout: 108000 },
+  );
+const tab = (name) =>
+  page.locator(".tabs").getByText(name, { exact: true }).click();
+const results = page.locator(".scroll");
+const expectText = async (text) => {
+  const normalized = (value) => value.replace(/\s+/g, " ").trim();
+  assert(normalized(await results.textContent()).includes(normalized(text)));
+};
+try {
+  const status = await page.request.get(local("/api/health"));
+  assert((await status.json()).ai);
+  await page.goto(local("/register"));
+  assert.match(await page.title(), /DebugLens/);
+  step = "temporary sign-in";
+  await page.locator("[name=email]").fill(randomUUID() + "@example.org");
+  await page.locator("[name=password]").fill(randomUUID());
+  const registration = request("/api/register");
+  await page.getByRole("button", { name: "Create account" }).click();
+  token = (await (await registration).json()).token;
+  assert(token);
+  step = "context and consent";
+  await page.waitForSelector(".monaco-editor .view-line");
+  await page.locator(".options summary").click();
+  await page
+    .getByLabel("Expected behavior")
+    .fill(
+      "Return the arithmetic mean for a nonempty list of finite numbers. Raise ValueError for an empty list.",
+    );
+  await page
+    .getByLabel("Actual behavior")
+    .fill("The sample crashes before printing the mean.");
+  await page
+    .getByLabel("Error message")
+    .fill("NameError: name 'count' is not defined");
+  await page
+    .getByLabel("Stack trace")
+    .fill("example.py, line 5, in calculate_average\n    return total / count");
+  const ai = page.getByLabel(
+    "Send code, diagnostics and context to Gemini this run",
+  );
+  await ai.check();
+  const analysis = request("/api/analyze");
+  await page.locator(".bar .primary").click();
+  step = "Gemini generation";
+  const response = await analysis;
+  assert(response.ok());
+  const payload = response.request().postDataJSON();
+  assert(payload.ai && payload.trace && !payload.save_source);
+  const report = await response.json();
+  const a = report.advice;
+  if (!a) {
+    const notice = report.notices.join(" ");
+    console.log(
+      "Static fallback:",
+      [
+        "quota",
+        "denied",
+        "unavailable",
+        "rejected",
+        "credential",
+        "unreachable",
+        "invalid data",
+      ].find((x) => notice.includes(x)) || "unspecified",
+    );
+  }
+  assert(a);
+  console.log(
+    "Structured response received. Hypotheses:",
+    a.hypotheses.length,
+    "changes:",
+    a.changes.length,
+    "cases:",
+    a.cases.length,
+  );
+  step = "root cause rendering";
+  await results.getByText("Possible root causes", { exact: false }).waitFor();
+  assert(!(await ai.isChecked()));
+  assert(a.hypotheses.length > 0);
+  for (const item of a.hypotheses)
+    for (const field of ["cause", "symptom", "fix", "alternative"])
+      await expectText(item[field]);
+  console.log(
+    "Root cause and alternatives shown. Identifies count:",
+    a.hypotheses.some((h) => /count/i.test(h.symptom + h.cause)),
+  );
+  step = "Monaco correction";
+  await tab("fixes");
+  await page.waitForSelector(".monaco-diff-editor");
+  assert(a.corrected === report.corrected && a.corrected !== payload.code);
+  for (const change of a.changes) await expectText(change);
+  const verification = request("/api/static");
+  await results.getByRole("button", { name: "Verify fix" }).click();
+  const verified = await verification;
+  assert.equal(verified.request().postDataJSON().code, a.corrected);
+  const after = await verified.json();
+  assert(
+    !after.advice &&
+      after.engines.includes("Python AST") &&
+      after.engines.includes("Ruff"),
+  );
+  await results
+    .getByText(report.findings.length + " → " + after.findings.length, {
+      exact: false,
+    })
+    .waitFor();
+  console.log(
+    "Corrected source matches the verification request. Before:",
+    report.findings.length,
+    "after:",
+    after.findings.length,
+    "empty guard indication:",
+    /ValueError/.test(a.corrected),
+  );
+  step = "test case display";
+  await tab("tests");
+  await results.getByText("Generated by Gemini", { exact: false }).waitFor();
+  assert.equal(new Set(a.cases.map((c) => c.kind)).size, 6);
+  for (const c of a.cases) {
+    await expectText(c.inputs);
+    await expectText(c.expected);
+  }
+  assert.equal(await results.locator("pre").textContent(), a.tests);
+  console.log(
+    "Six case categories and test source displayed. Pytest functions:",
+    (a.tests.match(/def test_/g) || []).length,
+  );
+  step = "complexity display";
+  await tab("complexity");
+  await results.getByText("Gemini comparison", { exact: false }).waitFor();
+  await expectText(a.optimization);
+  await expectText(report.complexity.time);
+  await expectText(report.complexity.space);
+  const estimates = [
+    a.costs.original_time,
+    a.costs.corrected_time,
+    a.costs.original_space,
+    a.costs.corrected_space,
+  ];
+  assert.deepEqual(
+    await results.locator("table td").allTextContents(),
+    estimates,
+  );
+  console.log(
+    "Static and AI complexity shown. Time and space before and after:",
+    estimates.map(
+      (value) =>
+        value.match(/O\([a-z0-9 ^*+]+\)/i)?.[0] || "qualified estimate",
+    ),
+  );
+  step = "privacy and browser checks";
+  const headers = { Authorization: "Bearer " + token };
+  const archived = await (
+    await page.request.get(local("/api/history/" + report.id), { headers })
+  ).json();
+  assert(
+    archived.advice === null &&
+      archived.code === null &&
+      archived.corrected === null,
+  );
+  assert.equal(errors.length, 0);
+  console.log("Source-free history and browser checks passed.");
+} catch {
+  console.log("Live check failed at", step);
+  process.exitCode = 1;
+} finally {
+  if (token) {
+    const removed = await page.request
+      .delete(local("/api/me"), {
+        headers: { Authorization: "Bearer " + token },
+      })
+      .catch(() => null);
+    console.log("Temporary account removed:", removed?.status() === 204);
+    if (removed?.status() !== 204) process.exitCode = 1;
+  }
+  await browser.close();
+}

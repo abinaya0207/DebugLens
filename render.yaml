@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: debuglens-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PRODUCTION
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ORIGINS
+        sync: false
+      - key: GUEST_AI
+        value: "false"
+      - key: ANALYSIS_SLOTS
+        value: "1"
+      - key: AI_LIMIT
+        value: "12"
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite

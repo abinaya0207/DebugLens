@@ -1,0 +1,1 @@
+{"name":"debuglens-analyzers","private":true,"dependencies":{"eslint":"^9","typescript":"~5.9.3","globals":"^16"}}

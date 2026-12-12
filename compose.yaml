@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lens
+      POSTGRES_DB: debuglens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
+    volumes:
+      - lensdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lens -d debuglens"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 160
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgresql+psycopg://lens:${POSTGRES_PASSWORD}@db:5432/debuglens
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in root .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GUEST_AI: "false"
+      AI_LIMIT: ${AI_LIMIT:-12}
+      ANALYSIS_SLOTS: 1
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:8080:80"]
+volumes:
+  lensdata:

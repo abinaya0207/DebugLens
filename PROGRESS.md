@@ -1,0 +1,32 @@
+# Engineering log
+
+- Started in an empty Windows workspace. Git initialized. Found Node 26, npm 11, Python 3.14, JDK 25, PostgreSQL 18 binaries and Chrome. Docker and PMD missing from PATH. No Gemini key in shell.
+- Installed dependencies, pinned DOMPurify 3.5.1 following audit and installed PMD 7.17.0 locally. Migrated isolated PostgreSQL and verified startup.
+- Implemented the API, protected accounts, private history, hybrid review, static rechecks, printable and JSON exports. Four language engines detected 22/22 expected rules in the initial fixtures.
+- Built the public site, responsive Monaco workspace, diff, insight tabs, history and settings. Chrome confirmed guest analysis and a change from three to two findings after the Ruff fix.
+- Corrected registration routing, Monaco disposal, account deletion navigation and the preference fallback for disabled storage. Added six-case contract test generation in all four languages, independent of Gemini.
+- Final verification passed 35 backend and eight frontend tests, the four-language benchmark (22/22 labeled rule occurrences), linting, strict type checking, production compilation, PostgreSQL migrations and two-account HTTP integration. Headless Chrome passed the responsive workflow, diff, contract tests, report download, history and account lifecycle. See TESTING.md for scope.
+- Added container files, CI checks, deployment templates, security notes, API and architecture references, real screenshots and portfolio material. Reviewed the Git exclusions and confirmed the preview and API remained reachable at handoff.
+
+## Gemini follow-up
+
+- Verified the configured backend key against Google's model catalog. Two live reviews of the bundled Python example passed through the signed-in browser workflow with gemini-3.1-flash-lite. Guest AI remains disabled.
+- Added an explicit before/after time and auxiliary space schema and UI comparison with compatibility for older reports. Added fixed failure notices for quota and access problems. Added an opt-in Chrome check and verified source-free history and temporary account deletion.
+- Final checks passed 36 backend and nine frontend tests, lint, TypeScript and the production build. See TESTING.md for the live run and its limits.
+
+## Release review · 12 December 2026
+
+- Rotated local JWT and PostgreSQL credentials, moved the API onto a dedicated non-superuser and checked data counts and migrations. Added a global model budget, safer diagnostic reporting, compiler attribution and syntax-aware space estimates.
+- Expanded the regression dataset to 20 snippets. Four live language reviews returned typed suggestions, six test categories and time/space comparisons. The final suite passed 71 backend tests and nine frontend tests. Browser coverage now includes real uploads, clipboard, restoration, stale reports and the new Insights visuals.
+- Updated all nine project guides and added RELEASE_REVIEW.md. Aligned offline Python missing-input expectations, checked the production browser bundle with deployment headers and verified the Vite API proxy across four languages. Benchmark detected 30 expected rules plus six extra occurrences across 20 examples. CI now includes a container job.
+
+## Private repository preparation
+
+- The owner confirmed revocation of the old Gemini key. The replacement passed a live Python review in Chrome. The temporary account was removed.
+- Reviewed the release files and screenshots, expanded ignore rules and validated the CI workflow locally with actionlint. The initial release targets a private DebugLens repository.
+
+## Open verification
+
+- AI output and generated tests remain unverified at runtime.
+- Docker was unavailable. Verify the image builds and Compose stack on a Docker host. CI has not run remotely. No repository publication, hosting or paid services were authorized or initiated.
+- Use SECURITY.md and DEPLOYMENT.md before public release. Production isolation, load testing, email recovery and formal accessibility review remain open. Generated tests are suggestions and never executed on the application server.

@@ -1,0 +1,154 @@
+{
+  "python": {
+    "code": "import math\n\ndef calculate_average(numbers):\n    total = sum(numbers)\n    return total / count\n    print(total)\n\nscores = [85, 92, 78, 96]\nprint(calculate_average(scores))",
+    "findings": [
+      {
+        "title": "`math` imported but unused",
+        "category": "Maintainability",
+        "severity": "warning",
+        "line": 1,
+        "column": 8,
+        "snippet": "import math",
+        "explanation": "The imported name is never read in this file.",
+        "action": "Remove unused import: `math`",
+        "source": "Ruff",
+        "rule": "F401"
+      },
+      {
+        "title": "Undefined name `count`",
+        "category": "Logic",
+        "severity": "error",
+        "line": 5,
+        "column": 20,
+        "snippet": "    return total / count",
+        "explanation": "The name has no visible binding here.",
+        "action": "Check spelling, scope and imports before this use.",
+        "source": "Ruff",
+        "rule": "F821"
+      },
+      {
+        "title": "Unreachable statement",
+        "category": "Logic",
+        "severity": "error",
+        "line": 6,
+        "column": 5,
+        "snippet": "    print(total)",
+        "explanation": "The preceding statement exits this block.",
+        "action": "Move needed work before the exit.",
+        "source": "AST",
+        "rule": "DL004"
+      }
+    ]
+  },
+  "javascript": {
+    "code": "function getTotal(items) {\n  const tax = 0.2;\n  return items.reduce((a, b) => a + b, 0) + fee;\n  console.log(items);\n}\ngetTotal([10, 20]);",
+    "findings": [
+      {
+        "title": "'tax' is assigned a value but never used.",
+        "category": "Maintainability",
+        "severity": "warning",
+        "line": 2,
+        "column": 9,
+        "snippet": "  const tax = 0.2;",
+        "explanation": "This binding is never used.",
+        "action": "Check for a missing use or remove the redundant binding.",
+        "source": "ESLint",
+        "rule": "no-unused-vars"
+      },
+      {
+        "title": "'fee' is not defined.",
+        "category": "Logic",
+        "severity": "error",
+        "line": 3,
+        "column": 45,
+        "snippet": "  return items.reduce((a, b) => a + b, 0) + fee;",
+        "explanation": "This identifier is absent from the current scope.",
+        "action": "Declare it or correct the name.",
+        "source": "ESLint",
+        "rule": "no-undef"
+      },
+      {
+        "title": "Unreachable code.",
+        "category": "Logic",
+        "severity": "error",
+        "line": 4,
+        "column": 3,
+        "snippet": "  console.log(items);",
+        "explanation": "An earlier exit skips this statement.",
+        "action": "Move needed work before the exit.",
+        "source": "ESLint",
+        "rule": "no-unreachable"
+      }
+    ]
+  },
+  "typescript": {
+    "code": "function greet(name: string | null) {\n  const size: number = \"large\";\n  return name.toUpperCase();\n}\ngreet(null);",
+    "findings": [
+      {
+        "title": "Type 'string' is not assignable to type 'number'.",
+        "category": "Logic",
+        "severity": "error",
+        "line": 2,
+        "column": 9,
+        "snippet": "  const size: number = \"large\";",
+        "explanation": "The supplied value conflicts with the declared type.",
+        "action": "Validate or convert the value at its source.",
+        "source": "TypeScript",
+        "rule": "TS2322"
+      },
+      {
+        "title": "'size' is declared but its value is never read.",
+        "category": "Maintainability",
+        "severity": "warning",
+        "line": 2,
+        "column": 9,
+        "snippet": "  const size: number = \"large\";",
+        "explanation": "A declaration is never read.",
+        "action": "Remove unused code or integrate it into the calculation.",
+        "source": "TypeScript",
+        "rule": "TS6133"
+      },
+      {
+        "title": "'name' is possibly 'null'.",
+        "category": "Logic",
+        "severity": "error",
+        "line": 3,
+        "column": 10,
+        "snippet": "  return name.toUpperCase();",
+        "explanation": "This expression can be null.",
+        "action": "Narrow the type with a null check.",
+        "source": "TypeScript",
+        "rule": "TS18047"
+      }
+    ]
+  },
+  "java": {
+    "code": "public class Input {\n    public int average(int sum) {\n        int count = 3;\n        return sum / 0;\n    }\n}",
+    "findings": [
+      {
+        "title": "Avoid unused local variables such as 'count'.",
+        "category": "Maintainability",
+        "severity": "warning",
+        "line": 3,
+        "column": 13,
+        "snippet": "        int count = 3;",
+        "explanation": "A local is declared but unused.",
+        "action": "Check whether the algorithm should use this variable.",
+        "source": "PMD",
+        "rule": "UnusedLocalVariable"
+      },
+      {
+        "title": "Zero divisor",
+        "category": "Logic",
+        "severity": "warning",
+        "line": 4,
+        "column": 20,
+        "snippet": "        return sum / 0;",
+        "explanation": "A zero divisor may yield invalid results or an arithmetic error.",
+        "action": "Define zero handling before division.",
+        "source": "Rules",
+        "rule": "DL001"
+      }
+    ]
+  }
+}

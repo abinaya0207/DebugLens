@@ -1,0 +1,78 @@
+# Verification record
+
+The native Windows run used Python 3.14.7, Node 26.15, npm 11.21, Java 25 and PostgreSQL 18.7. PMD 7.17.0 was installed locally.
+
+| Check | Observed result |
+| --- | --- |
+| Backend tests | 71 passed, including all 20 labeled samples |
+| Frontend tests | 9 passed using Vitest, jsdom and React Testing Library |
+| Live Gemini review | Four signed-in API fixtures and a separate Python Chrome workflow with gemini-3.1-flash-lite |
+| Frontend lint, strict TypeScript, backend Ruff | Passed |
+| Production build | Passed. Vite warned about chunk size and removed annotation comments in Zod |
+| Database | Alembic upgrade and check passed. Verified isolated PostgreSQL and disposable SQLite |
+| HTTP integration | Passed registration, login, two-owner isolation, storage consent, search, reanalysis, report and deletion |
+| Chrome smoke | Passed against local Vite and FastAPI with PostgreSQL. Also tested dist through a loopback Vite preview with the Vercel response headers and a local API proxy |
+| Benchmark | 30 of 30 labeled rule occurrences across 20 snippets. See BENCHMARK.md for extras |
+| Dependencies | pip check passed. Both npm audits and pip-audit on pinned requirements returned zero known advisories |
+| Configuration | Parsed Compose, CI and Render YAML, Vercel JSON. Docker unavailable. No hosted runs |
+
+## Reproduce
+
+In backend with an active venv, installed PMD and npm dependencies run
+
+~~~text
+python -m pip check
+ruff check app
+alembic upgrade head
+alembic check
+python -m pytest -q
+python benchmark.py
+~~~
+
+The test harness forces an isolated SQLite database and disables live Gemini. Tests exercise real analyzer processes, rejected input, simulated engine timeouts and partial coverage, authentication, filtering, logout, access control, secret blocking, score arithmetic and rule normalization. AI responses are mocked only in tests. An SDK configuration test validates structured-output and timeout options locally.
+
+With a disposable development API running on 127.0.0.1:8000 run `python integration.py` from backend. It creates and removes two temporary accounts and consumes local quotas.
+
+In frontend run
+
+~~~text
+npm run lint
+npm run check
+npm test
+npm run build
+~~~
+
+React tests mock the browser editor and HTTP transport. They cover navigation, validation, registration, failures, pending feedback, submitted edits, result rendering, test UI and duplicate matching. Node 26 emitted a storage warning in jsdom. Preferences gracefully fall back to memory.
+
+Start both development servers. With Chrome installed, point APP_URL at this project's local Vite address and run `node smoke.mjs` in frontend. For example, in PowerShell use `$env:APP_URL='http://127.0.0.1:5174'` when Vite selected 5174. The script checks the page title, guest analysis, real Monaco rendering, Ruff reanalysis from three findings to two, contract generation, security view, JSON download, print-to-PDF, registration, consent, history, reopening and deletion. It captures screenshots and a PDF in the ignored .local directory. Layout checks cover desktop and 390px mobile widths. UI review included headings, keyboard actions, focus indicators, associated labels and screen-width overflow. No formal accessibility audit or device lab testing has run.
+
+Also run `node release-smoke.mjs` in frontend with the same APP_URL. It creates a disposable user and checks four real analyzer responses and markers, light and dark themes, file validation, clipboard, downloads, JSON contents, PDF creation, diff application and restoration, stale report suppression, empty Insights, history comparison and settings. Selected page widths span 320 to 1440 pixels. The scripts use the local hourly allowances.
+
+With Docker and the root Compose environment prepared, run `docker compose up --build --detach --wait` from the root, then `python backend/check_stack.py`. The latter checks the SPA, health, tool names and a missing-name rule per language. Locally these checks passed through Vite on 5174. The Docker job in CI uses port 8080.
+
+## Live Gemini verification
+
+The opt-in Chrome check made a genuine request through the local UI and API with a temporary account. The final run identified the missing count, rendered three hypotheses, four changes, all six test categories and six Pytest functions. The diff's candidate matched the static reanalysis submission. Findings went from three to zero. The UI matched the returned time and space estimates before and after correction. Source and generated content were absent from the history document. The test deleted its account.
+
+To repeat with authorization, start both servers, configure the backend key and open PowerShell in frontend. This consumes one model generation per run and submits only a bundled synthetic example. It is separate from automated unit tests and CI.
+
+~~~powershell
+$env:APP_URL='http://127.0.0.1:5174'
+$env:DEBUGLENS_LIVE_GEMINI='1'
+node gemini-smoke.mjs
+~~~
+
+For the four-language check use a second terminal in backend, activate the venv, set `$env:DEBUGLENS_LIVE_GEMINI='1'` and run `python live_review.py`. This consumes up to four model calls. Clear the opt-in afterwards with `Remove-Item Env:DEBUGLENS_LIVE_GEMINI` in each terminal.
+
+| Synthetic API fixture | Hypotheses | Static findings before → after |
+| --- | ---: | ---: |
+| Python average | 3 | 1 → 0 |
+| JavaScript sum | 1 | 1 → 0 |
+| TypeScript sum | 1 | 1 → 0 |
+| Java sum | 2 | 3 → 1 |
+
+Each response contained the function name in the proposed source and tests, six case categories and four time/space comparison fields. Static reanalysis completed for all four candidates. The Python fixture explicitly requested TypeError for None and ValueError for an empty list. The correction and tests both contained these markers. A separate regression checks that the previous return-zero versus TypeError contradiction is withheld. The Java candidate retained a diagnostic. Its rule was not recorded. Model outputs may differ between runs.
+
+## Remaining verification
+
+Live browser AI coverage is limited to Python. Other languages were exercised through the API. Generated tests and corrections are never executed by this check. Docker image builds, Compose runtime, GitHub Actions, Vercel, Render, production TLS, proxy behavior, load tests and a third-party security review remain unverified. The workspace loads lazily but the production chunk including Monaco is about 1.18 MB gzip.
