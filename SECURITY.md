@@ -32,5 +32,5 @@ Production rejects guest AI. AI_LIMIT caps signed-in attempts across accounts us
 
 - Keep environment files, database backups and logs private. Do not enable SQL echo, verbose model logging or body capture in proxies.
 - Use HTTPS and precise allowed origins. Restrict ingress body size and timeouts. Limit requests independently of application quotas. Apply provider quotas to contain registration abuse.
-- Both npm audits and pip-audit on pinned Python requirements reported no known advisories in the review. The PMD download is checksum-pinned. Java transitive libraries, OS packages and final container layers still require scanning. Keep the DOMPurify override under review and plan a compatible upgrade from ESLint 9.
+- Both npm audits and pip-audit on pinned Python requirements reported no known advisories in the review. The PMD download is checksum-pinned. The Linux workflow additionally scans the API image and bundled JARs with Trivy. Inspect high-severity matches even when the job is green. Critical findings fail the scan. A clean application package audit cannot establish image safety. Keep the DOMPurify override under review and plan a compatible upgrade from ESLint 9.
 - Rotate signing keys and affected credentials after suspected exposure. Review log and backup retention. Report concerns privately to the project owner with a minimal sanitized example.

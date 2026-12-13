@@ -31,6 +31,8 @@
 - Authenticated both hosting CLIs and validated render.yaml with Render. Added startup checks for the Linux parser boundary and all four languages. Added five API and sandbox policy tests. Local backend tests reached 76 passes.
 - The production template requests fresh secrets from the hosting environment. It disables guest AI and sets the model budget to zero. Provisioning is a separate approval step.
 
+- CI verified the isolated container across all four languages. Checks covered a 3-request Java burst, forwarded header handling, the guest quota and a synthetic PostgreSQL backup and restore. The first constrained Linux run and image scan are recorded in TESTING.md. Resource measurements still need confirmation on the hosting provider.
+
 ## Open verification
 
 - AI output and generated tests remain unverified at runtime.

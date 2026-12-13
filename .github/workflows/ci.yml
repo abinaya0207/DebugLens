@@ -110,7 +110,16 @@ jobs:
           import json,sys
           report=json.load(sys.stdin)
           print("Scanned components", len(report["Results"]))
+          total=fixable=critical=0
           for item in report["Results"]:
               for finding in item.get("Vulnerabilities", []):
+                  total+=1
+                  fixable+=bool(finding.get("FixedVersion"))
+                  critical+=finding["Severity"]=="CRITICAL"
                   print(finding["Severity"], finding["VulnerabilityID"], finding["PkgName"], finding.get("FixedVersion", "no fix listed"))
+                  if finding.get("FixedVersion"):
+                      print("Fix available for",finding.get("PkgPath",item["Target"]))
+          print("High or critical matches",total,"with published fixes",fixable)
+          if critical:
+              sys.exit("Critical image findings require review")
           '
