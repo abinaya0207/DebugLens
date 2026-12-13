@@ -2,6 +2,7 @@ import os
 import secrets
 from datetime import UTC, datetime
 
+import certifi
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import JSON, DateTime, ForeignKey, String, create_engine, event
@@ -51,7 +52,25 @@ if settings.production and (
     raise RuntimeError(
         "Production requires parser isolation, disabled guest AI, JWT, TLS PostgreSQL and HTTPS origins"
     )
-engine = create_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)
+
+
+def database_options(url):
+    query = make_url(url).query
+    # Bundled libpq can search a different CA directory from the host OS.
+    if query.get("sslmode") == "verify-full" and query.get("sslrootcert") in (
+        None,
+        "system",
+    ):
+        return {"sslrootcert": certifi.where()}
+    return {}
+
+
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    hide_parameters=True,
+    connect_args=database_options(settings.database_url),
+)
 if engine.dialect.name == "sqlite":
 
     @event.listens_for(engine, "connect")

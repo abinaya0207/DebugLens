@@ -3,11 +3,12 @@
 import subprocess
 from unittest.mock import Mock
 
+import certifi
 import pytest
 from fastapi.testclient import TestClient
 
 from app import analysis, preflight
-from app.db import settings
+from app.db import database_options, settings
 from app.main import app
 
 
@@ -68,3 +69,12 @@ def test_liveness_and_health(client):
     assert client.get("/api/live").json() == {"status": "ok"}
     data = client.get("/api/health").json()
     assert data["status"] == "ok" and not data["parser_isolation"]
+
+
+def test_database_trust_store_preserves_full_tls_verification():
+    url = "postgresql+psycopg://db.invalid/app?sslmode=verify-full"
+    assert database_options(url + "&sslrootcert=system") == {
+        "sslrootcert": certifi.where()
+    }
+    assert database_options(url + "&sslrootcert=/custom.pem") == {}
+    assert database_options("sqlite:///test.db") == {}
