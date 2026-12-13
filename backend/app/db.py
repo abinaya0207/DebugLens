@@ -1,3 +1,4 @@
+import os
 import secrets
 from datetime import UTC, datetime
 
@@ -30,7 +31,9 @@ class Config(BaseSettings):
     parser_isolation: bool = False
 
 
-settings = Config()
+# Docker can use a private file mounted by Render outside the application tree.
+# The native developer environment still reads its own .env.
+settings = Config(_env_file=os.environ.get("DEBUGLENS_ENV_FILE", ".env"))
 if len(settings.jwt_secret) < 32:
     raise RuntimeError(
         "Use a random JWT_SECRET of at least 32 characters or omit it in local development."
