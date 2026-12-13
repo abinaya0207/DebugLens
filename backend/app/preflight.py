@@ -62,6 +62,7 @@ def check():
         (root / "private").write_text("synthetic test")
         if run([sys.executable, "-I", "-S", "-c", PROBE], work, (0,), 10) is not True:
             raise RuntimeError("Parser boundary check failed")
+    failed = []
     for lang, (code, required, rule) in FIXTURES.items():
         start = monotonic()
         result = Scan(Input(language=lang, code=code)).result()
@@ -79,7 +80,9 @@ def check():
             or not required.issubset(result.engines)
             or rule not in {item.rule for item in result.findings}
         ):
-            raise RuntimeError(f"Isolated analyzer unavailable for {lang}")
+            failed.append(lang)
+    if failed:
+        raise RuntimeError(f"Isolated analyzer unavailable for {', '.join(failed)}")
 
 
 if __name__ == "__main__":

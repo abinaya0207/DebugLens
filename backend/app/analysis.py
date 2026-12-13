@@ -172,6 +172,7 @@ def web_tools(scan):
             ["node", "--max-old-space-size=256", ROOT / "analyze.cjs", scan.lang],
             scan.folder,
             (0,),
+            30 if settings.parser_isolation else 12,
         )
         scan.metrics(metrics)
         for line, c, r, t, s in rows:
@@ -255,7 +256,7 @@ def java_tools(scan):
             ],
             scan.folder,
             (0, 4, 5),
-            20,
+            35 if settings.parser_isolation else 20,
         )
         for file in result["files"]:
             for v in file["violations"][:100]:

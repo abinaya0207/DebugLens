@@ -65,6 +65,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the stack and check real analyzers through Nginx
+        id: stack
         run: |
           export JWT_SECRET="$(openssl rand -hex 32)"
           export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
@@ -75,7 +76,7 @@ jobs:
             docker compose logs --tail 45 api
             # Reproduce startup using only fixed test data, without service credentials.
             docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-              "$(docker compose images -q api)" sh -ec '
+              "$(docker inspect --format '{{.Image}}' "$(docker compose ps -aq api)")" sh -ec '
                 cd "$(mktemp -d)"
                 export HOME="$PWD" TMPDIR="$PWD"
                 echo "export const x: number = missing;" > input.ts
@@ -91,21 +92,24 @@ jobs:
           restored=$(docker compose exec -T db psql -U lens -d restore_check -Atc 'select sum(count) from usage')
           test "$restored" = 16
           echo "Restored the synthetic usage rows in a second database"
-          api_image=$(docker compose images -q api)
-          echo "API_IMAGE=$api_image" >> "$GITHUB_ENV"
-          docker save "$api_image" -o "$RUNNER_TEMP/api.tar"
+          api_image=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q api)")
+          docker tag "$api_image" debuglens-api:ci
+          docker save --output "$RUNNER_TEMP/api.tar" debuglens-api:ci
       - name: Measure isolated startup at the free preview limits
         run: |
           docker run --rm --network none --cpus 0.10 --memory 512m --memory-swap 512m \
             --pids-limit 160 --cap-drop ALL --security-opt no-new-privileges \
-            "$API_IMAGE" python -c 'from app.main import preflight; preflight.check()'
+            debuglens-api:ci python -c 'from app.main import preflight; preflight.check()'
       - name: Scan the built API image including Java dependencies
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
         run: |
+          test -f "$RUNNER_TEMP/api.tar"
           docker run --rm -v "$RUNNER_TEMP/api.tar:/api.tar:ro" aquasec/trivy:0.77.0 image \
             --input /api.tar --scanners vuln --severity HIGH,CRITICAL --no-progress \
             --format json | python3 -c '
           import json,sys
           report=json.load(sys.stdin)
+          print("Scanned components", len(report["Results"]))
           for item in report["Results"]:
               for finding in item.get("Vulnerabilities", []):
                   print(finding["Severity"], finding["VulnerabilityID"], finding["PkgName"], finding.get("FixedVersion", "no fix listed"))
