@@ -4,7 +4,7 @@ The native Windows run used Python 3.14.7, Node 26.15, npm 11.21, Java 25 and Po
 
 | Check | Observed result |
 | --- | --- |
-| Backend tests | 71 passed, including all 20 labeled samples |
+| Backend tests | 76 passed, including all 20 labeled samples |
 | Frontend tests | 9 passed using Vitest, jsdom and React Testing Library |
 | Live Gemini review | Four signed-in API fixtures and a separate Python Chrome workflow with gemini-3.1-flash-lite |
 | Frontend lint, strict TypeScript, backend Ruff | Passed |
@@ -14,7 +14,7 @@ The native Windows run used Python 3.14.7, Node 26.15, npm 11.21, Java 25 and Po
 | Chrome smoke | Passed against local Vite and FastAPI with PostgreSQL. Also tested dist through a loopback Vite preview with the Vercel response headers and a local API proxy |
 | Benchmark | 30 of 30 labeled rule occurrences across 20 snippets. See BENCHMARK.md for extras |
 | Dependencies | pip check passed. Both npm audits and pip-audit on pinned requirements returned zero known advisories |
-| Configuration | Parsed Compose, CI and Render YAML, Vercel JSON. Docker unavailable. No hosted runs |
+| Configuration | Parsed Compose, CI and Render YAML, Vercel JSON. Validated the Blueprint with Render. Original GitHub Actions checks passed on Linux including Compose |
 
 ## Reproduce
 
@@ -48,7 +48,7 @@ Start both development servers. With Chrome installed, point APP_URL at this pro
 
 Also run `node release-smoke.mjs` in frontend with the same APP_URL. It creates a disposable user and checks four real analyzer responses and markers, light and dark themes, file validation, clipboard, downloads, JSON contents, PDF creation, diff application and restoration, stale report suppression, empty Insights, history comparison and settings. Selected page widths span 320 to 1440 pixels. The scripts use the local hourly allowances.
 
-With Docker and the root Compose environment prepared, run `docker compose up --build --detach --wait` from the root, then `python backend/check_stack.py`. The latter checks the SPA, health, tool names and a missing-name rule per language. Locally these checks passed through Vite on 5174. The Docker job in CI uses port 8080.
+With Docker and the root Compose environment prepared, run `docker compose up --build --detach --wait` from the root, then `python backend/check_stack.py`. This check needs a fresh disposable Compose database and the default single analysis slot. It checks the SPA, health, mandatory parser isolation, tool names and a missing-name rule per language. Three simultaneous Java requests exercise backpressure. Contract requests reach the guest quota with different forwarded headers. The Docker job in CI uses port 8080.
 
 ## Live Gemini verification
 
@@ -75,4 +75,4 @@ Each response contained the function name in the proposed source and tests, six 
 
 ## Remaining verification
 
-Live browser AI coverage is limited to Python. Other languages were exercised through the API. Generated tests and corrections are never executed by this check. Docker image builds, Compose runtime, GitHub Actions, Vercel, Render, production TLS, proxy behavior, load tests and a third-party security review remain unverified. The workspace loads lazily but the production chunk including Monaco is about 1.18 MB gzip.
+Live browser AI coverage is limited to Python. Other languages were exercised through the API. Generated tests and corrections are never executed by this check. The original commit passed [the three GitHub Actions jobs](https://github.com/abinaya0207/DebugLens/actions/runs/49082377335), including the Docker stack. Hosted Vercel and Render operation, production TLS, provider proxy behavior, sustained load and a third-party security review still need verification. The workspace loads lazily but the production chunk including Monaco is about 1.18 MB gzip.

@@ -13,7 +13,7 @@ DebugLens helps developers trace compiler and lint diagnostics to a line of code
 - **Traceable diagnostics.** FastAPI normalizes findings from seven analysis components into a common format. React and Monaco use the rule, severity and source position to show each finding in the editor.
 - **Reviewable changes.** Reanalysis compares findings before and after an edit. The original stays intact until the developer applies the candidate. Model suggestions never change the static score.
 - **Private history.** PostgreSQL stores reports by owner. Saving source and generated content requires separate consent for each submission.
-- **Regression evidence.** The local suite passed 71 backend and 9 frontend tests. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
+- **Regression evidence.** The local suite passed 76 backend and 9 frontend tests. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
 
 ## Try the debugging loop
 
@@ -85,7 +85,7 @@ Choose [native installation](#native-installation) for development or [Docker Co
 
 ### Docker Compose
 
-Use a password manager to generate two independent 64-character random hex strings. Copy `.env.example` to `.env` and set POSTGRES_PASSWORD and JWT_SECRET. Run `docker compose up --build`. The frontend is at [localhost:8080](http://localhost:8080), with PostgreSQL on a private Docker network. The API runs migrations before startup. Use `docker compose down` to stop while retaining the database volume. This path requires Docker and has not been run on the development machine.
+Use a password manager to generate two independent 64-character random hex strings. Copy `.env.example` to `.env` and set POSTGRES_PASSWORD and JWT_SECRET. Run `docker compose up --build`. The frontend is at [localhost:8080](http://localhost:8080), with PostgreSQL on a private Docker network. The API runs migrations before startup. Use `docker compose down` to stop while retaining the database volume. Use a Linux Docker host with Landlock ABI 3 or later and seccomp. The API tests the parser boundary and all four languages during startup. Native Windows development lacks these kernel controls.
 
 ### Native installation
 
@@ -151,7 +151,8 @@ Stop this cluster with `& $pg -D .local/pg stop`.
 | AI_LIMIT | API | Shared signed-in Gemini requests per UTC hour, default 12. Zero disables them |
 | ANALYSIS_SLOTS | API | Concurrent analyses per process, default 1, range 1–4 |
 | GUEST_LIMIT, USER_LIMIT | API | 15 and 100 requests per UTC hour by default |
-| PRODUCTION | API | Enforces PostgreSQL, a configured secret and HTTPS origins |
+| PRODUCTION | API | Enforces PostgreSQL, a configured secret, HTTPS origins, disabled guest AI and parser isolation |
+| PARSER_ISOLATION | API | Enabled in Docker. Requires the bundled Linux launcher. Leave disabled for native Windows development |
 | VITE_API_URL | Web build | API origin without /api. Blank uses same-origin /api via Vite or Nginx. Set the public HTTPS API origin on Vercel |
 
 ## Development and verification

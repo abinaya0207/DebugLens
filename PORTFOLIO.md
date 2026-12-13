@@ -13,7 +13,7 @@ I built DebugLens to help developers understand a diagnostic and check whether a
 - Built a React and FastAPI debugging platform for four languages, integrating Monaco and seven analysis components behind a shared diagnostic schema.
 - Implemented PostgreSQL-backed history with JWT authentication, Argon2id password hashing, owner-scoped queries and per-request source retention controls.
 - Built a static reanalysis workflow and a 20-snippet regression benchmark that detected 30 labeled rule occurrences, with six additional findings reported separately.
-- Verified core workflows with 71 backend tests, nine frontend tests and Chrome workflows against a live local PostgreSQL API.
+- Verified core workflows with 76 backend tests, nine frontend tests and Chrome workflows against a live local PostgreSQL API.
 
 ## Two-minute demonstration
 

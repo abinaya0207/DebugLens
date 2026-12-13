@@ -25,8 +25,14 @@
 - The owner confirmed revocation of the old Gemini key. The replacement passed a live Python review in Chrome. The temporary account was removed.
 - Reviewed the release files and screenshots, expanded ignore rules and validated the CI workflow locally with actionlint. The initial release targets a private DebugLens repository.
 
+## Private publication and deployment preparation
+
+- Verified the authenticated GitHub owner, private visibility and empty target. Published the existing initial commit without rewriting it. Compared all 87 uploaded files with Git blob hashes, including the README and screenshots. The initial frontend, backend and container jobs passed.
+- Authenticated both hosting CLIs and validated render.yaml with Render. Added startup checks for the Linux parser boundary and all four languages. Added five API and sandbox policy tests. Local backend tests reached 76 passes.
+- The production template requests fresh secrets from the hosting environment. It disables guest AI and sets the model budget to zero. Provisioning is a separate approval step.
+
 ## Open verification
 
 - AI output and generated tests remain unverified at runtime.
-- Docker was unavailable. Verify the image builds and Compose stack on a Docker host. CI has not run remotely. No repository publication, hosting or paid services were authorized or initiated.
-- Use SECURITY.md and DEPLOYMENT.md before public release. Production isolation, load testing, email recovery and formal accessibility review remain open. Generated tests are suggestions and never executed on the application server.
+- Use a provider-specific smoke test after deployment. CI on Linux cannot establish which security features the managed host supports.
+- Use SECURITY.md and DEPLOYMENT.md before public release. Host compatibility, sustained load testing, email recovery and formal accessibility review remain open. Generated tests are suggestions and never executed on the application server.

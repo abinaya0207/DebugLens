@@ -181,6 +181,12 @@ def web_tools(scan):
 
 
 def java_tools(scan):
+    vm_options = (
+        ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC"]
+        if settings.parser_isolation
+        else []
+    )
+
     def compiler():
         target = (
             [ROOT / "app", "Inspect"]
@@ -191,6 +197,7 @@ def java_tools(scan):
             [
                 "java",
                 "-Xmx144m",
+                *vm_options,
                 "-XX:ActiveProcessorCount=2",
                 "--class-path",
                 *target,
@@ -230,6 +237,7 @@ def java_tools(scan):
             [
                 "java",
                 "-Xmx192m",
+                *vm_options,
                 "-XX:ActiveProcessorCount=2",
                 "-cp",
                 lib,

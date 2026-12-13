@@ -4,7 +4,8 @@ Use [Swagger UI](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:
 
 | Method and path | Authentication | Behavior |
 | --- | --- | --- |
-| GET /health | Public | Check database access and report AI configuration and quotas |
+| GET /live | Public | Process liveness after startup, without a database query |
+| GET /health | Public | Check database access and report parser_isolation, AI configuration and quotas |
 | POST /register | Public | Email and password, 201 session |
 | POST /login | Public | Email and password, 200 session |
 | POST /logout | Required | Invalidate all account sessions, 204 |

@@ -6,6 +6,10 @@
 
 Open the [workspace](http://127.0.0.1:5174/workspace), [API health](http://127.0.0.1:8000/api/health) or [Swagger](http://127.0.0.1:8000/docs). The local PostgreSQL server uses loopback port 55439. Sign in again after the credential change.
 
+## Follow-up after the initial review
+
+The repository has since been published privately. The [original Linux CI run](https://github.com/abinaya0207/DebugLens/actions/runs/49082377335) passed, including the Compose test. The deployment changes add a mandatory Linux parser launcher, isolation checks and four startup fixtures. See [testing](TESTING.md) and the [progress log](PROGRESS.md) for subsequent results. The rest of this document records the original local review.
+
 ## What changed
 
 | Area | Change and verification |

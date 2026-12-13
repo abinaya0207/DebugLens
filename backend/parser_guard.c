@@ -58,7 +58,8 @@ static void restrict_files(void) {
     const char *inputs[] = {
         "/app/app", "/app/analyze.cjs", "/app/node_modules", "/app/pmd-bin-7.17.0",
         "/etc/ld.so.cache", "/etc/java-21-openjdk", "/etc/localtime",
-        "/etc/ssl/certs/java", "/dev/random", "/dev/urandom", NULL
+        "/etc/ssl/certs/java", "/etc/ssl/openssl.cnf",
+        "/dev/random", "/dev/urandom", NULL
     };
     for (int i = 0; inputs[i]; ++i) allow_path(rules, inputs[i], read_access);
     allow_path(rules, "/dev/null", LANDLOCK_ACCESS_FS_READ_FILE | LANDLOCK_ACCESS_FS_WRITE_FILE);
