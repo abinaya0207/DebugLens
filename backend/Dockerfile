@@ -36,7 +36,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && python -m pip check \
  && python -m pip uninstall -y setuptools pip \
  && python -I -c "import importlib.util as u; assert not any(u.find_spec(p) for p in ('pip', 'setuptools'))" \
- && useradd --create-home lens && node --version && java -version && javac -version && prlimit --version
+ && useradd --uid 47213 --create-home lens && node --version && java -version && javac -version && prlimit --version
 COPY app ./app
 RUN javac -proc:none --release 21 -d /app/app /app/app/Inspect.java
 RUN java -Xmx128m -version && python -I -m bandit --version && ruff --version && node -e "require('eslint');require('typescript')"

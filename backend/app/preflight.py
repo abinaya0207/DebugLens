@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 from time import monotonic
 
-from .analysis import Scan, run
+from .analysis import Scan, run, startup_probe
 from .db import settings
 from .schemas import Input
 
@@ -53,6 +53,14 @@ FIXTURES = {
 
 
 def check():
+    token = startup_probe.set(True)
+    try:
+        _check()
+    finally:
+        startup_probe.reset(token)
+
+
+def _check():
     if not settings.parser_isolation:
         raise RuntimeError("Container isolation must be enabled")
     with tempfile.TemporaryDirectory() as tmp:
@@ -72,7 +80,7 @@ def check():
         except (OSError, ValueError):
             memory = "unavailable"
         print(
-            f"{lang} preflight {monotonic()-start:.2f}s, cgroup peak {memory}, engines {result.engines}",
+            f"{lang} preflight {monotonic() - start:.2f}s, cgroup peak {memory}, engines {result.engines}",
             flush=True,
         )
         if (

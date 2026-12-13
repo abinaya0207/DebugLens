@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -15,6 +16,7 @@ from .db import settings
 from .schemas import Complexity, Finding, Result
 
 ROOT = Path(__file__).resolve().parents[1]
+startup_probe = ContextVar("startup_probe", default=False)
 SECRET = re.compile(
     r"""(?i)(?:password|passwd|pwd|secret|api[_-]?key|token|authorization)['"]?\s*[:=]\s*(?:['"\x60][^'"\x60\n]+|[\w./+-]{6,})|-----BEGIN [\w ]*PRIVATE KEY|(?:AKIA|AIza|ghp_|sk-|github_pat_)[\w-]{12,}|bearer\s+[\w.-]{8,}|://[^/\s:]+:[^/\s@]+@"""
 )
@@ -62,7 +64,10 @@ def run(args, folder, allowed=(0, 1), timeout=12):
             env["RAYON_NUM_THREADS"] = "2"
             args = ["/usr/local/bin/parser-guard", *args]
         args = [linux_limits, *caps, "--", *args]
-    with tempfile.TemporaryFile(dir=folder) as out:
+    with (
+        tempfile.TemporaryFile(dir=folder) as out,
+        tempfile.TemporaryFile(dir=folder) as errors,
+    ):
         p = subprocess.run(
             args,
             check=False,
@@ -70,11 +75,38 @@ def run(args, folder, allowed=(0, 1), timeout=12):
             env=env,
             stdin=subprocess.DEVNULL,
             stdout=out,
-            stderr=subprocess.DEVNULL,
+            stderr=errors if startup_probe.get() else subprocess.DEVNULL,
             timeout=timeout,
             shell=False,
             close_fds=True,
         )
+        if startup_probe.get() and p.returncode != 0:
+            # Only classify fixed startup fixtures. Never log tool text or arguments.
+            errors.seek(0)
+            out.seek(0)
+            diagnostic = (errors.read(8192) + out.read(1024)).lower()
+            out.seek(0, 2)
+            if p.returncode not in allowed or not out.tell():
+                tags = [
+                    tag
+                    for tag in (
+                        "thread",
+                        "eagain",
+                        "resource temporarily unavailable",
+                        "permission denied",
+                        "out of memory",
+                        "operation not permitted",
+                        "no such file",
+                        "cannot allocate",
+                        "eacces",
+                        "stack",
+                        "failed to start",
+                    )
+                    if tag.encode() in diagnostic
+                ]
+                print(
+                    "Startup worker exit", p.returncode, "categories", tags, flush=True
+                )
         if p.returncode not in allowed or out.tell() > 4_194_304:
             raise ValueError("tool failed")
         out.seek(0)
