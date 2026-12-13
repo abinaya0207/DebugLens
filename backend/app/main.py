@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import threading
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,14 +9,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import auth, history
+from . import auth, history, preflight
 from .analysis import Scan
 from .db import session, settings
 from .provider import Gemini, enrich
 from .schemas import Input, Result
 from .testgen import Contract, Suite, generate
 
-app = FastAPI(title="DebugLens", version="1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.production or settings.parser_isolation:
+        await asyncio.to_thread(preflight.check)
+    yield
+
+
+app = FastAPI(title="DebugLens", version="1.0", lifespan=lifespan)
 app.include_router(auth.router, prefix="/api", tags=["Account"])
 app.include_router(history.router, prefix="/api", tags=["History"])
 slots = threading.BoundedSemaphore(settings.analysis_slots)
@@ -69,11 +78,18 @@ app.add_middleware(
 )
 
 
+@app.get("/api/live")
+def live():
+    """Process liveness after startup checks, without waking idle PostgreSQL."""
+    return {"status": "ok"}
+
+
 @app.get("/api/health")
 def health(db=Depends(session)):
     db.execute(text("SELECT 1 FROM usage LIMIT 1"))
     return {
         "status": "ok",
+        "parser_isolation": settings.parser_isolation,
         "ai": bool(settings.gemini_api_key and settings.ai_limit),
         "guest_ai": settings.guest_ai,
         "guest_limit": settings.guest_limit,

@@ -4,5 +4,10 @@
 !requirements.txt
 !package*.json
 !analyze.cjs
+!parser_guard.c
 !alembic.ini
 **/__pycache__
+**/.env*
+**/*.pem
+**/*.key
+**/*.db

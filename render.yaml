@@ -6,7 +6,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     autoDeployTrigger: "off"
-    healthCheckPath: /api/health
+    healthCheckPath: /api/live
     envVars:
       - key: PRODUCTION
         value: "true"
@@ -18,9 +18,11 @@ services:
         sync: false
       - key: GUEST_AI
         value: "false"
+      - key: PARSER_ISOLATION
+        value: "true"
       - key: ANALYSIS_SLOTS
         value: "1"
       - key: AI_LIMIT
-        value: "12"
+        value: "0"
       - key: GEMINI_MODEL
         value: gemini-3.1-flash-lite

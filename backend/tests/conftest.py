@@ -10,6 +10,7 @@ os.environ.update(
     DATABASE_URL="sqlite:///" + (Path(temp.name) / "suite.db").as_posix(),
     GEMINI_API_KEY="",
     PRODUCTION="false",
+    PARSER_ISOLATION="false",
     JWT_SECRET=os.urandom(32).hex(),
     GUEST_LIMIT="15",
     USER_LIMIT="100",

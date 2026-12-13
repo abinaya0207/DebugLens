@@ -27,6 +27,7 @@ class Config(BaseSettings):
     guest_limit: int = 15
     user_limit: int = 100
     production: bool = False
+    parser_isolation: bool = False
 
 
 settings = Config()
@@ -36,6 +37,7 @@ if len(settings.jwt_secret) < 32:
     )
 if settings.production and (
     settings.guest_ai
+    or not settings.parser_isolation
     or "jwt_secret" not in settings.model_fields_set
     or len(settings.jwt_secret) < 32
     or not settings.database_url.startswith("postgresql+psycopg://")
@@ -44,7 +46,7 @@ if settings.production and (
     or any(not o.startswith("https://") for o in settings.origins.split(","))
 ):
     raise RuntimeError(
-        "Disable guest AI and configure production JWT, TLS PostgreSQL and HTTPS origins"
+        "Production requires parser isolation, disabled guest AI, JWT, TLS PostgreSQL and HTTPS origins"
     )
 engine = create_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)
 if engine.dialect.name == "sqlite":

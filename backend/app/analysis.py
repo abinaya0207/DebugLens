@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from .db import settings
 from .schemas import Complexity, Finding, Result
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,11 +48,20 @@ def run(args, folder, allowed=(0, 1), timeout=12):
         if k.upper() in {"PATH", "SYSTEMROOT", "WINDIR", "JAVA_HOME", "LANG", "LC_ALL"}
     }
     env.update(TEMP=str(folder), TMP=str(folder), HOME=str(folder), TMPDIR=str(folder))
-    if sys.platform.startswith("linux") and shutil.which("prlimit"):
+    linux_limits = sys.platform.startswith("linux") and shutil.which("prlimit")
+    isolated = settings.production or settings.parser_isolation
+    if isolated and not linux_limits:
+        raise OSError("Parser isolation requires Linux and prlimit")
+    if linux_limits:
         caps = ["--cpu=12", "--fsize=4194304", "--nofile=256", "--core=0"]
         if args[0] == sys.executable:
             caps.append("--as=402653184")
-        args = ["prlimit", *caps, "--", *args]
+        if isolated:
+            caps.append("--nproc=96")
+            env["PATH"] = "/usr/local/bin:/usr/bin:/bin"
+            env["RAYON_NUM_THREADS"] = "2"
+            args = ["/usr/local/bin/parser-guard", *args]
+        args = [linux_limits, *caps, "--", *args]
     with tempfile.TemporaryFile(dir=folder) as out:
         p = subprocess.run(
             args,
@@ -63,6 +73,7 @@ def run(args, folder, allowed=(0, 1), timeout=12):
             stderr=subprocess.DEVNULL,
             timeout=timeout,
             shell=False,
+            close_fds=True,
         )
         if p.returncode not in allowed or out.tell() > 4_194_304:
             raise ValueError("tool failed")
@@ -171,14 +182,18 @@ def web_tools(scan):
 
 def java_tools(scan):
     def compiler():
+        target = (
+            [ROOT / "app", "Inspect"]
+            if settings.parser_isolation
+            else ["empty", ROOT / "app/Inspect.java"]
+        )
         rows, metrics = run(
             [
                 "java",
                 "-Xmx144m",
                 "-XX:ActiveProcessorCount=2",
                 "--class-path",
-                "empty",
-                ROOT / "app/Inspect.java",
+                *target,
             ],
             scan.folder,
             (0,),
