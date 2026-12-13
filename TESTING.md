@@ -77,6 +77,23 @@ For the four-language check use a second terminal in backend, activate the venv,
 
 Each response contained the function name in the proposed source and tests, six case categories and four time/space comparison fields. Static reanalysis completed for all four candidates. The Python fixture explicitly requested TypeError for None and ValueError for an empty list. The correction and tests both contained these markers. A separate regression checks that the previous return-zero versus TypeError contradiction is withheld. The Java candidate retained a diagnostic. Its rule was not recorded. Model outputs may differ between runs.
 
+## Hosted verification
+
+On 13 December 2026 the [workspace](https://debuglens-abinaya0207.vercel.app/workspace) and [API](https://debuglens-api-abinaya0207.onrender.com/api/health) served application revision `9bfc8a9`. Its [GitHub Actions run](https://github.com/abinaya0207/DebugLens/actions/runs/49087072724) passed all three jobs, including 77 backend and nine frontend tests. The image scan reported 47 high or critical package matches with no published fixes listed. A passing build does not rule out security issues.
+
+Headless Chrome used synthetic samples against the deployed API. Each report marked analysis complete, returned no AI advice and displayed the findings in Monaco.
+
+| Sample | Engines besides shared rules | Findings and line numbers |
+| --- | --- | --- |
+| Python | Python AST, Bandit, Ruff | F401 (1), F821 (5), DL004 (6) |
+| Java | Javac, PMD | UnusedLocalVariable (3), DL001 (4) |
+| JavaScript | ESLint | no-unused-vars (2), no-undef (3), no-unreachable (4) |
+| TypeScript | TypeScript | TS2322 (2), TS6133 (2), TS18047 (3) |
+
+A clean TypeScript sample returned zero findings. Checks also covered test generation, applying and undoing a suggested change, exports and responsive layouts. The browser test deleted its temporary account and received HTTP 204.
+
+The API reported database readiness, active parser isolation and disabled AI for guests and signed-in users. Checks covered the allowed Vercel origin, rejection of an unrelated origin, login and logout, cross-account access denial, default source omission, opt-in storage and deletion. The Render startup probes recorded a peak of 253 MiB. Java took about 23 seconds in that probe. These measurements describe startup on one instance.
+
 ## Remaining verification
 
-Live browser AI coverage is limited to Python. Other languages were exercised through the API. Generated tests and corrections are never executed by this check. The original commit passed [the three GitHub Actions jobs](https://github.com/abinaya0207/DebugLens/actions/runs/49082377335), including the Docker stack. Hosted Vercel and Render operation, production TLS, provider proxy behavior, sustained load and a third-party security review still need verification. The workspace loads lazily but the production chunk including Monaco is about 1.18 MB gzip.
+Live Gemini browser coverage is limited to the local Python workflow. Other languages were exercised through the local API. Generated tests and corrections are never executed by this check. The original commit passed [the three GitHub Actions jobs](https://github.com/abinaya0207/DebugLens/actions/runs/49082377335), including the Docker stack. Sustained load, production proxy behavior under concurrency and a third-party security review remain open. The workspace loads lazily but the production chunk including Monaco is about 1.18 MB gzip.

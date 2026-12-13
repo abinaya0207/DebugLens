@@ -1,6 +1,23 @@
 # Release guide
 
-Review costs and obtain authorization before publishing or connecting hosting accounts.
+## Existing portfolio deployment
+
+Update the existing projects in place. The GitHub repository stays private while the web interface and API are publicly reachable. No billing activation is required for this configuration.
+
+| Component | Production configuration |
+| --- | --- |
+| [Vercel frontend](https://debuglens-abinaya0207.vercel.app) | Hobby project `debuglens-abinaya0207`, GitHub main, Vite, root `frontend`, output `dist` |
+| [Render API](https://debuglens-api-abinaya0207.onrender.com/api/health) | Free Docker service `debuglens-api-abinaya0207` in Singapore, root `backend`, automatic deployments off |
+| Neon | Free project DebugLens, PostgreSQL 18 in Singapore. A dedicated application login has schema migration rights and no admin membership |
+| [Source and CI](https://github.com/abinaya0207/DebugLens) | Private GitHub repository, main branch, three Actions jobs |
+
+Vercel receives only the public API origin through `VITE_API_URL`. Its response policy allows the same origin and the production Render host. Render allows the exact Vercel production origin in `ORIGINS`. Keep `PRODUCTION=true`, `PARSER_ISOLATION=true`, `ANALYSIS_SLOTS=1`, `AI_LIMIT=0` and `GUEST_AI=false`. No model key is installed on either host.
+
+In this deployment Render mounts a [secret file](https://render.com/docs/configure-environment-variables) at the path selected by `DEBUGLENS_ENV_FILE`. It contains a fresh JWT signing secret and the application role's SQLAlchemy database URL. Store replacement values only in the service secret settings. Neon uses [verified TLS](https://neon.com/docs/connect/connect-securely) with hostname checking and channel binding. For `sslmode=verify-full`, the API supplies the certifi CA bundle when the connection uses the system default. A specific custom CA path takes precedence.
+
+For an authorized release, verify GitHub Actions on the intended commit, select that commit on the existing Render service and check the startup probes. Use the existing Vercel production project for frontend changes. Recheck the public domain, browser network requests and [database readiness](https://debuglens-api-abinaya0207.onrender.com/api/health). If only documentation changed, the deployed app can remain at the last tested code commit.
+
+The setup notes below describe fresh installations. Do not apply a second Blueprint to the existing service.
 
 ## Before exposing the API
 
@@ -52,7 +69,7 @@ The Blueprint sets AI_LIMIT to zero and omits GEMINI_API_KEY for the static prev
 
 ## Vercel
 
-Choose Add New → Project, import the authorized repository and choose frontend as the root with the [Vite preset](https://vercel.com/docs/frameworks/frontend/vite). Use npm ci, npm run build and output dist. Set VITE_API_URL to the Render HTTPS origin without /api or a trailing slash. Select the production environment, choose main as the production branch and deploy only after approval. Copy the stable production origin, open the Render service → Environment, replace ORIGINS with that exact HTTPS origin without a trailing slash and save with redeployment. Rebuild the web project after changing VITE_API_URL. The vercel.json configuration supports browser routes and adds response headers. Restrict connect-src further to the final API origin after the hostname is known. Keep preview origins out of production CORS unless explicitly approved.
+Choose Add New → Project, import the authorized repository and choose frontend as the root with the [Vite preset](https://vercel.com/docs/frameworks/frontend/vite). Use npm ci, npm run build and output dist. Set VITE_API_URL to the Render HTTPS origin without /api or a trailing slash. Select the production environment, choose main as the production branch and deploy only after approval. Copy the stable production origin, open the Render service → Environment, replace ORIGINS with that exact HTTPS origin without a trailing slash and save with redeployment. Rebuild the web project after changing VITE_API_URL. The vercel.json configuration supports browser routes and adds response headers. If the host changes, update the connect-src allowlist in frontend/vercel.json along with VITE_API_URL. Keep preview origins out of production CORS unless explicitly approved.
 
 ## Hosting limits and sizing
 

@@ -1,6 +1,10 @@
 # DebugLens
 
-DebugLens helps developers trace compiler and lint diagnostics to a line of code, compare a proposed fix and see which findings remain. It supports **Python, Java, JavaScript and TypeScript**. Static analysis runs without an account or AI key. Signed-in users can request an optional Gemini review.
+DebugLens helps developers trace compiler and lint diagnostics to a line of code, compare a proposed fix and see which findings remain. It supports **Python, Java, JavaScript and TypeScript**. Static analysis runs without an account or AI key. The hosted demo keeps AI disabled. A local installation can offer opt-in Gemini review to signed-in users.
+
+**[Open DebugLens](https://debuglens-abinaya0207.vercel.app)** · [Workspace](https://debuglens-abinaya0207.vercel.app/workspace) · [API status](https://debuglens-api-abinaya0207.onrender.com/api/health) · [Swagger](https://debuglens-api-abinaya0207.onrender.com/docs)
+
+Try **Run demo** with the built-in examples. The free API can take a minute or more to wake after inactivity. Use non-sensitive snippets only. The browser sends source to the hosted analyzer.
 
 [Run locally](#run-locally) · [Architecture](ARCHITECTURE.md) · [API](API_DOCUMENTATION.md) · [Test results](TESTING.md) · [Security](SECURITY.md)
 
@@ -13,7 +17,7 @@ DebugLens helps developers trace compiler and lint diagnostics to a line of code
 - **Traceable diagnostics.** FastAPI normalizes findings from seven analysis components into a common format. React and Monaco use the rule, severity and source position to show each finding in the editor.
 - **Reviewable changes.** Reanalysis compares findings before and after an edit. The original stays intact until the developer applies the candidate. Model suggestions never change the static score.
 - **Private history.** PostgreSQL stores reports by owner. Saving source and generated content requires separate consent for each submission.
-- **Regression evidence.** The local suite passed 76 backend and 9 frontend tests. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
+- **Regression evidence.** [CI and browser checks](TESTING.md) covered 77 backend tests, 9 frontend tests and all four languages on the hosted site. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
 
 ## Try the debugging loop
 
@@ -152,6 +156,7 @@ Stop this cluster with `& $pg -D .local/pg stop`.
 | ANALYSIS_SLOTS | API | Concurrent analyses per process, default 1, range 1–4 |
 | GUEST_LIMIT, USER_LIMIT | API | 15 and 100 requests per UTC hour by default |
 | PRODUCTION | API | Enforces PostgreSQL, a configured secret, HTTPS origins, disabled guest AI and parser isolation |
+| DEBUGLENS_ENV_FILE | API | Optional runtime configuration file, including a private Render mount. Defaults to .env |
 | PARSER_ISOLATION | API | Enabled in Docker. Requires the bundled Linux launcher. Leave disabled for native Windows development |
 | VITE_API_URL | Web build | API origin without /api. Blank uses same-origin /api via Vite or Nginx. Set the public HTTPS API origin on Vercel |
 

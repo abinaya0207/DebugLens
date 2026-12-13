@@ -29,12 +29,16 @@
 
 - Verified the authenticated GitHub owner, private visibility and empty target. Published the existing initial commit without rewriting it. Compared all 87 uploaded files with Git blob hashes, including the README and screenshots. The initial frontend, backend and container jobs passed.
 - Authenticated both hosting CLIs and validated render.yaml with Render. Added startup checks for the Linux parser boundary and all four languages. Added five API and sandbox policy tests. Local backend tests reached 76 passes.
-- The production template requests fresh secrets from the hosting environment. It disables guest AI and sets the model budget to zero. Provisioning is a separate approval step.
+- The production template requests fresh secrets from the hosting environment. It disables guest AI and sets the model budget to zero.
 
-- CI verified the isolated container across all four languages. Checks covered a 3-request Java burst, forwarded header handling, the guest quota and a synthetic PostgreSQL backup and restore. The first constrained Linux run and image scan are recorded in TESTING.md. Resource measurements still need confirmation on the hosting provider.
+- CI verified the isolated container across all four languages. Checks covered a 3-request Java burst, forwarded header handling, the guest quota and a synthetic PostgreSQL backup and restore. The first constrained Linux run and image scan are recorded in TESTING.md.
+
+## Hosted demo
+
+- Deployed the Vercel frontend and Render API with Neon PostgreSQL on free plans. Fixed database certificate verification by supplying a trusted CA bundle. The isolated analyzers use a dedicated Linux user to avoid sharing process limits with unrelated workloads.
+- Verified production readiness, CORS, account boundaries and storage consent. The live Chrome checks passed for all four languages with hosted AI disabled. See [test evidence](TESTING.md#hosted-verification) and the [release guide](DEPLOYMENT.md).
 
 ## Open verification
 
 - AI output and generated tests remain unverified at runtime.
-- Use a provider-specific smoke test after deployment. CI on Linux cannot establish which security features the managed host supports.
-- Use SECURITY.md and DEPLOYMENT.md before public release. Host compatibility, sustained load testing, email recovery and formal accessibility review remain open. Generated tests are suggestions and never executed on the application server.
+- Repeat the browser and API checks after application releases. Sustained load testing, email recovery, independent security review and formal accessibility review remain open. The application server never executes generated tests.

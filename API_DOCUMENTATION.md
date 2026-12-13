@@ -1,6 +1,8 @@
 # REST reference
 
-Use [Swagger UI](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) on the running service. All application paths below start with /api. Send JSON with a known Content-Length. Protected routes require an Authorization header containing Bearer followed by the login token.
+The hosted demo provides [Swagger UI](https://debuglens-api-abinaya0207.onrender.com/docs) and [OpenAPI JSON](https://debuglens-api-abinaya0207.onrender.com/openapi.json). Its API base is `https://debuglens-api-abinaya0207.onrender.com/api`. Hosted Gemini is disabled for all accounts.
+
+For local development use [Swagger UI](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) on the running service. All application paths below start with /api. Send JSON with a known Content-Length. Protected routes require an Authorization header containing Bearer followed by the login token.
 
 | Method and path | Authentication | Behavior |
 | --- | --- | --- |
