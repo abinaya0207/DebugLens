@@ -33,7 +33,9 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends openjdk-21-jdk-headless util-linux libatomic1 libseccomp2 \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir -r requirements.txt \
- && pip uninstall -y setuptools \
+ && python -m pip check \
+ && python -m pip uninstall -y setuptools pip \
+ && python -I -c "import importlib.util as u; assert not any(u.find_spec(p) for p in ('pip', 'setuptools'))" \
  && useradd --create-home lens && node --version && java -version && javac -version && prlimit --version
 COPY app ./app
 RUN javac -proc:none --release 21 -d /app/app /app/app/Inspect.java
