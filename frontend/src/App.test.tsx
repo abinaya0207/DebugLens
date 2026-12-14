@@ -58,6 +58,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("links to the distributed notices without requiring a login", () => {
+  show("/");
+  expect(
+    screen.getByRole("link", { name: "Third-party notices" }),
+  ).toHaveAttribute("href", "/THIRD_PARTY_NOTICES.md");
+});
 it("switches benchmark examples", () => {
   show("/");
   expect(

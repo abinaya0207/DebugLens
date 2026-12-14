@@ -83,6 +83,7 @@ function Layout() {
         <span>Static analysis with optional AI</span>
         <Link to="/docs">Documentation</Link>
         <Link to="/about">About</Link>
+        <a href="/THIRD_PARTY_NOTICES.md">Third-party notices</a>
       </footer>
     </>
   );

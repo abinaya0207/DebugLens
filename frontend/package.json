@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check && vite build",
+    "notices": "node notices.mjs --write",
+    "build": "npm run check && vite build && node notices.mjs --dist",
     "check": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run"

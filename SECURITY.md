@@ -34,3 +34,7 @@ Production rejects guest AI. AI_LIMIT caps signed-in attempts across accounts us
 - Use HTTPS and precise allowed origins. Restrict ingress body size and timeouts. Limit requests independently of application quotas. Apply provider quotas to contain registration abuse.
 - Both npm audits and pip-audit on pinned Python requirements reported no known advisories in the review. The PMD download is checksum-pinned. The Linux workflow additionally scans the API image and bundled JARs with Trivy. Inspect high-severity matches even when the job is green. Critical findings fail the scan. A clean application package audit cannot establish image safety. Keep the DOMPurify override under review and plan a compatible upgrade from ESLint 9.
 - Rotate signing keys and affected credentials after suspected exposure. Review log and backup retention. Report concerns privately to the project owner with a minimal sanitized example.
+
+## Container dependencies
+
+The [container dependency review](DEPENDENCY_REVIEW.md) maps 47 high-severity package matches to 11 Debian advisories. It documents the affected operations, existing controls and follow-up checks. Keep the full Trivy findings visible and re-evaluate them on each image rebuild.

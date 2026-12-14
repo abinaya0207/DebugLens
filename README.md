@@ -17,7 +17,7 @@ Try **Run demo** with the built-in examples. The free API can take a minute or m
 - **Traceable diagnostics.** FastAPI normalizes findings from seven analysis components into a common format. React and Monaco use the rule, severity and source position to show each finding in the editor.
 - **Reviewable changes.** Reanalysis compares findings before and after an edit. The original stays intact until the developer applies the candidate. Model suggestions never change the static score.
 - **Private history.** PostgreSQL stores reports by owner. Saving source and generated content requires separate consent for each submission.
-- **Regression evidence.** [CI and browser checks](TESTING.md) covered 77 backend tests, 9 frontend tests and all four languages on the hosted site. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
+- **Regression evidence.** [Local checks](TESTING.md) passed 77 backend tests and 10 frontend tests. The hosted site was tested with all four languages. The [benchmark](BENCHMARK.md) detected all 30 labeled rule occurrences across 20 handpicked snippets, alongside six additional findings. These figures describe the fixtures only.
 
 ## Try the debugging loop
 
@@ -174,3 +174,4 @@ Analysis is single-file and heuristic. Generated tests and AI recommendations ar
 ## License
 
 All rights reserved. See [LICENSE](LICENSE) for the project terms.
+Third-party code retains its upstream terms. See [third-party notices](THIRD_PARTY_NOTICES.md) and the [browser license appendix](frontend/public/THIRD_PARTY_NOTICES.md). The frontend build checks the appendix against installed packages and includes it in the distribution.

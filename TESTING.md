@@ -1,5 +1,21 @@
 # Verification record
 
+## Local release review on 14 December 2026
+
+All 77 API tests and 10 frontend tests passed. The isolated SQLite migration,
+schema check, HTTP integration run, benchmark, lint, strict TypeScript and
+production build passed. Both npm audits and pip-audit reported no known
+advisories. The separate [container findings](DEPENDENCY_REVIEW.md) remain open.
+
+The build verifies the upstream notices against the checked-in browser appendix
+and the copy in dist. On loopback, headless Chrome loaded the built site with
+its configured response headers. The footer link opened the notices at 375 and
+1366 pixels. The existing hosted demo returned three Python findings and
+rendered the editor with AI disabled. The notice changes have only been tested
+locally. Recheck the link and response content type on the next approved release.
+
+## Earlier Windows run
+
 The native Windows run used Python 3.14.7, Node 26.15, npm 11.21, Java 25 and PostgreSQL 18.7. PMD 7.17.0 was installed locally.
 
 | Check | Observed result |
